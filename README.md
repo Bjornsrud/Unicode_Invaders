@@ -1,4 +1,4 @@
-# 👾 Unicode_Invaders
+# 👾 Unicode Invaders
 
 A retro-inspired Space Invaders clone in pure Python, featuring Unicode sprites, synthesised audio and zero third-party dependencies.
 
