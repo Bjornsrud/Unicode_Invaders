@@ -1,6 +1,7 @@
 """
 Unicode Invaders
 Bjornsrud, 2026
+https://github.com/Bjornsrud/Unicode_Invaders
 
 A little Space Invaders clone, using only the Python standard library.
 """
@@ -67,7 +68,7 @@ x = (root.winfo_screenwidth() - width) // 2
 y = (root.winfo_screenheight() - height) // 2
 root.geometry(f"{width}x{height}+{x}+{y}")
 
-# Generate a pixel-art window icon
+# Generate icon
 icon = tk.PhotoImage(width=32, height=32)
 invader_icon = (
     "00100000100",
@@ -140,11 +141,9 @@ elif sys.platform == "darwin":
 
         for sound in (laser, explosion, death):
             data = msg(objc.objc_getClass(b"NSData"), b"alloc", ct.c_void_p)
-            data = msg(data, b"initWithBytes:length:", ct.c_void_p,
-                       (ct.c_char_p, ct.c_size_t), (sound, len(sound)))
+            data = msg(data, b"initWithBytes:length:", ct.c_void_p, (ct.c_char_p, ct.c_size_t), (sound, len(sound)))
             native = msg(objc.objc_getClass(b"NSSound"), b"alloc", ct.c_void_p)
-            native = msg(native, b"initWithData:", ct.c_void_p,
-                         (ct.c_void_p,), (data,))
+            native = msg(native, b"initWithData:", ct.c_void_p, (ct.c_void_p,), (data,))
             msg(data, b"release", None)
             if native:
                 mac_sounds[sound] = native
@@ -226,8 +225,7 @@ root.bind("<FocusOut>", lambda e: keys.clear())
 
 # Scaled canvas utilities
 def sprite(x, y, char, color, size=20, tags=()):
-    return c.create_text(x*SCALE, y*SCALE, text=char, fill=color,
-                         font=("Consolas", round(size*SCALE)), tags=tags)
+    return c.create_text(x*SCALE, y*SCALE, text=char, fill=color, font=("Consolas", round(size*SCALE)), tags=tags)
 
 def coords(item):
     return [v/SCALE for v in c.coords(item)]
@@ -278,17 +276,12 @@ def fire():
 def reset_shields():
     global shields
     c.delete("shield")
-    shields = {sprite(x, y, "■", "green", 14, "shield"): (x, y)
-               for base in (80, 220, 360, 500)
-               for i in range(6) for j in range(3)
-               for x, y in [(base+i*12, H-102+j*12)]}
+    shields = {sprite(x, y, "■", "green", 14, "shield"): (x, y) for base in (80, 220, 360, 500) for i in range(6) for j in range(3) for x, y in [(base+i*12, H-102+j*12)]}
 
 # Generate a new alien formation and restore shields
 def spawn_wave():
     global aliens, direction
-    aliens = [sprite(80+x*45, 85+y*35, "👾",
-                     ("violet", "cyan", "lime")[y%3], 20, "alien")
-              for y in range(4) for x in range(10)]
+    aliens = [sprite(80+x*45, 85+y*35, "👾", ("violet", "cyan", "lime")[y%3], 20, "alien") for y in range(4) for x in range(10)]
     direction = 1
     reset_shields()
 
@@ -304,10 +297,8 @@ def refresh_hud():
     state = score, lives, level, sound_enabled
     if state != hud_state:
         c.delete("status")
-        sprite(W/2, 18, f"SCORE {score:05}   LIVES {lives}   WAVE {level}",
-               "white", 14, "status")
-        sprite(W/2, H-8, "SOUND ON" if sound_enabled else "SOUND OFF",
-               "gray", 7, "status")
+        sprite(W/2, 18, f"SCORE {score:05}   LIVES {lives}   WAVE {level}", "white", 14, "status")
+        sprite(W/2, H-8, "SOUND ON" if sound_enabled else "SOUND OFF", "gray", 7, "status")
         hud_state = state
 
 def refresh_overlay(state):
@@ -465,8 +456,7 @@ def game():
             check_high_score()
         if entering_initials:
             if refresh_overlay(("initials", initials)):
-                c.create_rectangle(100*SCALE, 150*SCALE, 540*SCALE, 330*SCALE,
-                                   fill="black", outline="yellow", tags="hud")
+                c.create_rectangle(100*SCALE, 150*SCALE, 540*SCALE, 330*SCALE, fill="black", outline="yellow", tags="hud")
                 sprite(W/2, 180, "NEW HIGH SCORE!", "yellow", 24, "hud")
                 sprite(W/2, 220, "Enter your initials", "white", 16, "hud")
                 sprite(W/2, 260, " ".join(initials.ljust(3, "_")), "cyan", 28, "hud")
